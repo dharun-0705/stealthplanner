@@ -4,10 +4,13 @@ import { Player } from "./Player.js";
 import { Guard } from "./Guard.js";
 
 /**
- * Holds active level state, entities, planner mode, and waypoints.
+ * Holds active level state, entities, planner mode, waypoints, and mission outcome.
  */
 export class GameState {
-  constructor() {
+  /**
+   * @param {(outcome: string) => void} [onOutcome]
+   */
+  constructor(onOutcome = null) {
     this.mode = CONFIG.MODES.PLAN;
     this.selectedTool = CONFIG.TOOLS.WAYPOINT;
     this.gridMap = new GridMap();
@@ -15,6 +18,9 @@ export class GameState {
     this.guards = [];
     this.waypoints = [];
     this.levelData = null;
+    this.elapsedTime = 0;
+    this.outcome = null;
+    this.onOutcome = onOutcome;
   }
 
   /**
@@ -25,6 +31,8 @@ export class GameState {
     this.levelData = levelData;
     this.mode = CONFIG.MODES.PLAN;
     this.waypoints = [];
+    this.elapsedTime = 0;
+    this.outcome = null;
     this.gridMap.loadFromLevel(levelData);
 
     const spawn = levelData.playerSpawn || { col: 1, row: 10 };
@@ -66,14 +74,49 @@ export class GameState {
    * @param {number} dt
    */
   update(dt) {
-    if (this.mode !== CONFIG.MODES.EXECUTE) return;
+    if (this.mode !== CONFIG.MODES.EXECUTE || this.outcome) return;
+
+    this.elapsedTime += dt;
 
     if (this.player) {
       this.player.followWaypoints(dt, this.waypoints);
     }
 
+    let spotted = false;
     for (const guard of this.guards) {
       guard.update(dt, this.player);
+      if (guard.alerted) {
+        spotted = true;
+      }
+    }
+
+    if (spotted) {
+      this.#finishMission(CONFIG.OUTCOMES.DETECTED);
+      return;
+    }
+
+    if (this.player && this.#isPlayerAtExit()) {
+      this.#finishMission(CONFIG.OUTCOMES.VICTORY);
+    }
+  }
+
+  #isPlayerAtExit() {
+    const exitCenter = GridMap.tileToCenter(
+      this.gridMap.exitTile.col,
+      this.gridMap.exitTile.row
+    );
+    const dist = Math.hypot(this.player.x - exitCenter.x, this.player.y - exitCenter.y);
+    return dist < CONFIG.TILE_SIZE * 0.4;
+  }
+
+  /**
+   * @param {string} outcome
+   */
+  #finishMission(outcome) {
+    this.outcome = outcome;
+    this.mode = CONFIG.MODES.PAUSED;
+    if (this.onOutcome) {
+      this.onOutcome(outcome);
     }
   }
 }

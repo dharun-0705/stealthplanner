@@ -1,5 +1,6 @@
 /**
  * Centralized configuration constants for STEALTH PLANNER.
+ * Synced with the Tactical Stealth Design System palette.
  */
 export const CONFIG = Object.freeze({
   GRID_COLS: 20,
@@ -9,25 +10,30 @@ export const CONFIG = Object.freeze({
   CANVAS_HEIGHT: 12 * 48,
 
   COLORS: {
-    BACKGROUND: "#0e1420",
-    GRID_LINE: "rgba(148, 163, 184, 0.12)",
-    HOVER_TILE: "rgba(34, 211, 238, 0.18)",
-    WALL: "#334155",
-    WALL_BORDER: "#475569",
-    EXIT_FILL: "rgba(245, 158, 11, 0.22)",
-    EXIT_STROKE: "#f59e0b",
-    WAYPOINT: "#22d3ee",
-    WAYPOINT_PATH: "rgba(34, 211, 238, 0.55)",
-    PLAYER: "#10b981",
-    GUARD: "#ef4444",
-    GUARD_VISION: "rgba(239, 68, 68, 0.18)",
-    GUARD_VISION_ALERT: "rgba(245, 158, 11, 0.3)",
+    BACKGROUND: "#0e1217",                     // Dark Charcoal 900
+    GRID_LINE: "rgba(74, 128, 184, 0.12)",     // Midnight Blue grid
+    HOVER_TILE: "rgba(74, 128, 184, 0.22)",    // Midnight Blue hover
+    WALL: "#181f29",                           // Dark Charcoal 800
+    WALL_BORDER: "#2b5482",                    // Midnight Blue 500
+    EXIT_FILL: "rgba(61, 139, 104, 0.24)",     // Muted Green 500
+    EXIT_STROKE: "#57b087",                    // Muted Green 400
+    WAYPOINT: "#4a80b8",                       // Midnight Blue 400
+    WAYPOINT_PATH: "rgba(74, 128, 184, 0.6)",  // Midnight Blue path
+    PLAYER: "#57b087",                         // Muted Green 400
+    GUARD: "#c9343b",                          // Warning Red 500
+    GUARD_VISION: "rgba(201, 52, 59, 0.18)",   // Warning Red cone
+    GUARD_VISION_ALERT: "rgba(227, 86, 93, 0.36)",
   },
 
   MODES: {
     PLAN: "PLAN",
     EXECUTE: "EXECUTE",
     PAUSED: "PAUSED",
+  },
+
+  OUTCOMES: {
+    VICTORY: "VICTORY",
+    DETECTED: "DETECTED",
   },
 
   TOOLS: {

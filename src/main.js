@@ -28,10 +28,15 @@ async function bootstrap() {
   }
 
   const assets = new AssetLoader();
-  const state = new GameState();
+  let hud = null;
+
+  const state = new GameState((outcome) => {
+    hud?.showOutcome(outcome);
+  });
+
   const renderer = new Renderer(canvas);
   const input = new InputManager(canvas);
-  const hud = new HUD(state, () => hud.sync());
+  hud = new HUD(state, () => hud.sync());
 
   let levelData = DEFAULT_LEVEL;
   try {
@@ -43,6 +48,7 @@ async function bootstrap() {
   state.loadLevel(levelData);
   hud.sync();
   hud.hideLoading();
+  hud.showBriefing();
 
   input.on("tileHover", (tile) => {
     hud.setHoverCoords(tile);
@@ -54,12 +60,16 @@ async function bootstrap() {
   });
 
   input.on("keyDown", (code) => {
-    if (code === "Space") {
+    if (code === "Space" && !state.outcome) {
       state.mode =
         state.mode === CONFIG.MODES.EXECUTE ? CONFIG.MODES.PAUSED : CONFIG.MODES.EXECUTE;
       hud.sync();
+    } else if (code === "Escape") {
+      hud.togglePauseMenu();
     } else if (code === "KeyR") {
       state.reset();
+      hud.hidePause();
+      hud.hideOutcome();
       hud.sync();
     }
   });

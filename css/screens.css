@@ -1,0 +1,111 @@
+/* ==========================================================================
+   GAME SCREENS & MODAL OVERLAYS (Briefing, Pause, Outcome, Loading)
+   ========================================================================== */
+
+.screen-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 10, 13, 0.84);
+  backdrop-filter: blur(8px);
+  z-index: 30;
+  opacity: 1;
+  transition: opacity var(--sp-dur-base) var(--sp-ease-tactical);
+}
+
+.screen-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen-card {
+  width: 100%;
+  max-width: 500px;
+  padding: 28px;
+  animation: sp-screen-enter var(--sp-dur-slow) var(--sp-ease-tactical);
+}
+
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--sp-border-subtle);
+}
+
+.screen-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--sp-radius-sm);
+  background: rgba(16, 32, 51, 0.9);
+  border: 1px solid var(--sp-border-strong);
+  font-family: var(--sp-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-midnight-400);
+}
+
+.screen-badge--green {
+  background: rgba(18, 40, 31, 0.9);
+  border-color: var(--sp-green-500);
+  color: var(--sp-green-400);
+}
+
+.screen-badge--red {
+  background: rgba(44, 16, 20, 0.9);
+  border-color: var(--sp-red-500);
+  color: var(--sp-red-400);
+}
+
+.screen-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.screen-desc {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sp-text-secondary);
+}
+
+.intel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.intel-cell {
+  padding: 10px 12px;
+  background: rgba(8, 10, 13, 0.65);
+  border: 1px solid var(--sp-border-subtle);
+  border-radius: var(--sp-radius-sm);
+}
+
+.intel-cell .intel-value {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sp-font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sp-text-primary);
+}
+
+.screen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}

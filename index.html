@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STEALTH PLANNER</title>
+  <title>STEALTH PLANNER // Tactical Infiltration</title>
   <link rel="icon" type="image/svg+xml" href="./assets/images/icon.svg" />
+  <link rel="stylesheet" href="./css/design-system.css" />
   <link rel="stylesheet" href="./css/styles.css" />
   <link rel="stylesheet" href="./css/hud.css" />
+  <link rel="stylesheet" href="./css/screens.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
+    <!-- Top Command Bar -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-badge">SP</span>
         <div class="brand-text">
-          <h1>STEALTH PLANNER</h1>
-          <span class="subtitle">Tactical Infiltration Sandbox</span>
+          <h1 class="tactical-title">STEALTH PLANNER</h1>
+          <span class="subtitle">Sector 01 // Tactical Infiltration</span>
         </div>
       </div>
 
       <div class="status-group" aria-live="polite">
         <div class="status-pill">
+          <span id="hud-mode-dot" class="indicator-dot indicator-dot--blue indicator-dot--pulse"></span>
           <span class="label">MODE</span>
           <span id="hud-mode" class="value mode-plan">PLAN</span>
         </div>
         <div class="status-pill">
           <span class="label">TILE</span>
-          <span id="hud-coords" class="value">0, 0</span>
+          <span id="hud-coords" class="value">--,--</span>
         </div>
         <div class="status-pill">
           <span class="label">WAYPOINTS</span>
@@ -36,60 +40,167 @@
           <span class="label">FPS</span>
           <span id="hud-fps" class="value">60</span>
         </div>
+        <button id="btn-briefing" class="sp-btn sp-btn--ghost" type="button">
+          Briefing
+        </button>
       </div>
     </header>
 
+    <!-- Main Tactical Workspace -->
     <main class="workspace">
       <aside class="toolbar" aria-label="Planner Tools">
-        <section class="tool-section">
-          <h2>Tools</h2>
-          <button class="tool-btn active" data-tool="waypoint" type="button">
-            <span class="dot dot-cyan"></span>
-            Add Waypoint
-          </button>
-          <button class="tool-btn" data-tool="wall" type="button">
-            <span class="dot dot-slate"></span>
-            Toggle Cover
-          </button>
-          <button class="tool-btn" data-tool="erase" type="button">
-            <span class="dot dot-red"></span>
-            Clear Waypoints
-          </button>
+        <section class="tool-section tactical-panel">
+          <h2 class="tactical-label">Tactical Tools</h2>
+          <div class="tool-stack">
+            <button class="sp-btn sp-btn--block sp-btn--left tool-btn is-active" data-tool="waypoint" type="button">
+              <span class="indicator-dot indicator-dot--blue"></span>
+              Add Waypoint
+            </button>
+            <button class="sp-btn sp-btn--block sp-btn--left tool-btn" data-tool="wall" type="button">
+              <span class="indicator-dot indicator-dot--green"></span>
+              Toggle Cover
+            </button>
+            <button class="sp-btn sp-btn--block sp-btn--left tool-btn" data-tool="erase" type="button">
+              <span class="indicator-dot indicator-dot--red"></span>
+              Clear Path
+            </button>
+          </div>
         </section>
 
-        <section class="tool-section">
-          <h2>Simulation</h2>
-          <button id="btn-execute" class="action-btn primary" type="button">
-            Execute Plan
-          </button>
-          <button id="btn-pause" class="action-btn" type="button">
-            Pause
-          </button>
-          <button id="btn-reset" class="action-btn danger" type="button">
-            Reset Level
-          </button>
+        <section class="tool-section tactical-panel">
+          <h2 class="tactical-label">Operation Control</h2>
+          <div class="tool-stack">
+            <button id="btn-execute" class="sp-btn sp-btn--block sp-btn--primary" type="button">
+              Execute Plan
+            </button>
+            <button id="btn-pause" class="sp-btn sp-btn--block" type="button">
+              Pause Menu
+            </button>
+            <button id="btn-reset" class="sp-btn sp-btn--block sp-btn--danger" type="button">
+              Abort &amp; Reset
+            </button>
+          </div>
         </section>
 
-        <section class="tool-section legend">
-          <h2>Legend</h2>
+        <section class="tool-section tactical-panel legend">
+          <h2 class="tactical-label">Telemetry Key</h2>
           <ul>
             <li><span class="swatch swatch-player"></span> Operative</li>
-            <li><span class="swatch swatch-guard"></span> Guard &amp; Vision</li>
-            <li><span class="swatch swatch-waypoint"></span> Planned Path</li>
+            <li><span class="swatch swatch-guard"></span> Guard &amp; Vision Cone</li>
+            <li><span class="swatch swatch-waypoint"></span> Planned Route</li>
             <li><span class="swatch swatch-exit"></span> Extraction Zone</li>
           </ul>
         </section>
       </aside>
 
       <section class="canvas-stage">
-        <canvas id="game-canvas" aria-label="Stealth Planner Tactical Grid"></canvas>
-        <div id="loading-overlay" class="overlay">
-          <div class="overlay-card">
-            <p id="loading-text">Initializing Stealth Planner...</p>
-          </div>
+        <div class="canvas-frame tactical-panel">
+          <canvas id="game-canvas" aria-label="Stealth Planner Tactical Grid"></canvas>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Screen 1: Mission Briefing -->
+  <div id="screen-briefing" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+    <div class="screen-card tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge">
+          <span class="indicator-dot indicator-dot--blue indicator-dot--pulse"></span>
+          OP-BRIEFING // 01
+        </span>
+        <span class="tactical-label">CLEARANCE: SHADOW</span>
+      </div>
+      <h2 id="briefing-title" class="screen-title tactical-title">Sector 01 — Courtyard</h2>
+      <p class="screen-desc">
+        Plot an infiltration route across the courtyard grid, utilize cover blocks, and reach the extraction zone without entering hostile guard vision cones.
+      </p>
+      <div class="intel-grid">
+        <div class="intel-cell">
+          <span class="tactical-label">HOSTILES</span>
+          <span id="briefing-guards" class="intel-value">2 PATROLS</span>
+        </div>
+        <div class="intel-cell">
+          <span class="tactical-label">GRID</span>
+          <span class="intel-value">20 &times; 12</span>
+        </div>
+        <div class="intel-cell">
+          <span class="tactical-label">STATUS</span>
+          <span class="intel-value" style="color: var(--sp-green-400);">READY</span>
+        </div>
+      </div>
+      <div class="screen-actions">
+        <button id="btn-deploy" class="sp-btn sp-btn--primary" type="button">
+          Deploy Operative
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Pause / Tactical Menu -->
+  <div id="screen-pause" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="screen-card tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge">
+          <span class="indicator-dot indicator-dot--blue"></span>
+          SIMULATION PAUSED
+        </span>
+        <span class="tactical-label">ESC / SPACE</span>
+      </div>
+      <h2 id="pause-title" class="screen-title tactical-title">Tactical Hold</h2>
+      <p class="screen-desc">
+        Execution is suspended. Resume infiltration, reset the sector to replan your route, or return to mission briefing.
+      </p>
+      <div class="screen-actions">
+        <button id="btn-pause-briefing" class="sp-btn sp-btn--ghost" type="button">Briefing</button>
+        <button id="btn-pause-reset" class="sp-btn sp-btn--danger" type="button">Reset Sector</button>
+        <button id="btn-pause-resume" class="sp-btn sp-btn--primary" type="button">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Mission Outcome (Extraction Complete / Compromised) -->
+  <div id="screen-outcome" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="outcome-title">
+    <div class="screen-card tactical-panel">
+      <div class="screen-header">
+        <span id="outcome-badge" class="screen-badge screen-badge--green">
+          <span id="outcome-dot" class="indicator-dot indicator-dot--green indicator-dot--pulse"></span>
+          <span id="outcome-status-label">EXTRACTION COMPLETE</span>
+        </span>
+        <span class="tactical-label">AFTER ACTION</span>
+      </div>
+      <h2 id="outcome-title" class="screen-title tactical-title">Mission Accomplished</h2>
+      <p id="outcome-desc" class="screen-desc">
+        Operative reached the extraction zone undetected.
+      </p>
+      <div class="intel-grid">
+        <div class="intel-cell">
+          <span class="tactical-label">WAYPOINTS</span>
+          <span id="outcome-waypoints" class="intel-value">0</span>
+        </div>
+        <div class="intel-cell">
+          <span class="tactical-label">TIME</span>
+          <span id="outcome-time" class="intel-value">0.0s</span>
+        </div>
+        <div class="intel-cell">
+          <span class="tactical-label">DETECTION</span>
+          <span id="outcome-detection" class="intel-value">0%</span>
+        </div>
+      </div>
+      <div class="screen-actions">
+        <button id="btn-outcome-briefing" class="sp-btn sp-btn--ghost" type="button">Briefing</button>
+        <button id="btn-outcome-retry" class="sp-btn sp-btn--primary" type="button">Replan Sector</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="screen-overlay">
+    <div class="screen-card tactical-panel" style="max-width: 360px; text-align: center;">
+      <p id="loading-text" class="tactical-mono" style="margin: 0; color: var(--sp-midnight-400);">
+        INITIALIZING TACTICAL GRID...
+      </p>
+    </div>
   </div>
 
   <script type="module" src="./src/main.js"></script>
