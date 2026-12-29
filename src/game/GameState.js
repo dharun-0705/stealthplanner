@@ -21,6 +21,11 @@ export class GameState {
     this.elapsedTime = 0;
     this.outcome = null;
     this.onOutcome = onOutcome;
+    this.settings = {
+      showGrid: true,
+      showVisionCones: true,
+      simSpeed: 1,
+    };
   }
 
   /**
@@ -76,15 +81,16 @@ export class GameState {
   update(dt) {
     if (this.mode !== CONFIG.MODES.EXECUTE || this.outcome) return;
 
-    this.elapsedTime += dt;
+    const scaledDt = dt * (this.settings.simSpeed || 1);
+    this.elapsedTime += scaledDt;
 
     if (this.player) {
-      this.player.followWaypoints(dt, this.waypoints);
+      this.player.followWaypoints(scaledDt, this.waypoints);
     }
 
     let spotted = false;
     for (const guard of this.guards) {
-      guard.update(dt, this.player);
+      guard.update(scaledDt, this.player);
       if (guard.alerted) {
         spotted = true;
       }

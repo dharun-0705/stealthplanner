@@ -1,24 +1,36 @@
 import { CONFIG } from "../core/Config.js";
+import { LEVELS } from "../game/LevelRegistry.js";
 
 /**
- * Manages DOM HUD elements, screen overlays, and toolbar controls.
+ * Manages DOM HUD elements, cinematic Main Menu, sub-screens, and toolbar controls.
  */
 export class HUD {
   /**
    * @param {import("../game/GameState.js").GameState} state
+   * @param {import("./MenuBackdrop.js").MenuBackdrop | null} menuBackdrop
+   * @param {(levelId: string) => void} onSelectLevel
    * @param {() => void} onStateChange
    */
-  constructor(state, onStateChange) {
+  constructor(state, menuBackdrop, onSelectLevel, onStateChange) {
     this.state = state;
+    this.menuBackdrop = menuBackdrop;
+    this.onSelectLevel = onSelectLevel;
     this.onStateChange = onStateChange;
+    this.activeLevelId = LEVELS[0].id;
 
     this.modeEl = document.getElementById("hud-mode");
     this.modeDotEl = document.getElementById("hud-mode-dot");
+    this.sectorEl = document.getElementById("hud-sector");
     this.coordsEl = document.getElementById("hud-coords");
     this.waypointsEl = document.getElementById("hud-waypoints");
     this.fpsEl = document.getElementById("hud-fps");
 
     this.loadingOverlay = document.getElementById("loading-overlay");
+    this.mainMenuScreen = document.getElementById("screen-main-menu");
+    this.levelsScreen = document.getElementById("screen-levels");
+    this.howtoScreen = document.getElementById("screen-howto");
+    this.settingsScreen = document.getElementById("screen-settings");
+    this.creditsScreen = document.getElementById("screen-credits");
     this.briefingScreen = document.getElementById("screen-briefing");
     this.pauseScreen = document.getElementById("screen-pause");
     this.outcomeScreen = document.getElementById("screen-outcome");
@@ -29,6 +41,7 @@ export class HUD {
     this.resetBtn = document.getElementById("btn-reset");
     this.briefingBtn = document.getElementById("btn-briefing");
 
+    this.#renderLevelGrid();
     this.#bindControls();
     this.sync();
   }
@@ -37,13 +50,27 @@ export class HUD {
     this.loadingOverlay?.classList.add("is-hidden");
   }
 
+  showMainMenu() {
+    this.#hideAllDialogs();
+    this.mainMenuScreen?.classList.remove("is-hidden");
+    this.menuBackdrop?.start();
+  }
+
+  hideMainMenu() {
+    this.mainMenuScreen?.classList.add("is-hidden");
+    this.menuBackdrop?.stop();
+  }
+
   showBriefing() {
+    this.#hideAllDialogs();
+    const titleEl = document.getElementById("briefing-title");
     const guardsEl = document.getElementById("briefing-guards");
+    if (titleEl && this.state.levelData?.name) {
+      titleEl.textContent = this.state.levelData.name;
+    }
     if (guardsEl) {
       guardsEl.textContent = `${this.state.guards.length} PATROLS`;
     }
-    this.pauseScreen?.classList.add("is-hidden");
-    this.outcomeScreen?.classList.add("is-hidden");
     this.briefingScreen?.classList.remove("is-hidden");
   }
 
@@ -105,18 +132,18 @@ export class HUD {
     this.outcomeScreen?.classList.add("is-hidden");
   }
 
-  /**
-   * @param {number} fps
-   */
+  setSectorTitle(name) {
+    if (this.sectorEl && name) {
+      this.sectorEl.textContent = name;
+    }
+  }
+
   setFps(fps) {
     if (this.fpsEl) {
       this.fpsEl.textContent = String(fps);
     }
   }
 
-  /**
-   * @param {{ col: number, row: number }} tile
-   */
   setHoverCoords(tile) {
     if (!this.coordsEl) return;
     if (tile.col < 0 || tile.row < 0) {
@@ -148,7 +175,125 @@ export class HUD {
     }
   }
 
+  togglePauseMenu() {
+    if (!this.mainMenuScreen?.classList.contains("is-hidden")) return;
+    if (!this.briefingScreen?.classList.contains("is-hidden")) return;
+    if (!this.outcomeScreen?.classList.contains("is-hidden")) return;
+
+    const isPauseOpen = !this.pauseScreen?.classList.contains("is-hidden");
+    if (isPauseOpen) {
+      this.hidePause();
+      this.state.mode = CONFIG.MODES.EXECUTE;
+    } else {
+      this.state.mode = CONFIG.MODES.PAUSED;
+      this.showPause();
+    }
+    this.sync();
+  }
+
+  #hideAllDialogs() {
+    this.levelsScreen?.classList.add("is-hidden");
+    this.howtoScreen?.classList.add("is-hidden");
+    this.settingsScreen?.classList.add("is-hidden");
+    this.creditsScreen?.classList.add("is-hidden");
+    this.briefingScreen?.classList.add("is-hidden");
+    this.pauseScreen?.classList.add("is-hidden");
+    this.outcomeScreen?.classList.add("is-hidden");
+  }
+
+  #renderLevelGrid() {
+    const grid = document.getElementById("level-grid");
+    if (!grid) return;
+
+    grid.innerHTML = "";
+    for (const lvl of LEVELS) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `level-card ${lvl.id === this.activeLevelId ? "is-selected" : ""}`;
+      card.dataset.levelId = lvl.id;
+      card.innerHTML = `
+        <span class="level-code">${lvl.code}</span>
+        <span class="level-name">${lvl.name}</span>
+        <span class="level-meta">${lvl.difficulty} // ${lvl.fallback.guards.length} PATROLS</span>
+      `;
+      card.addEventListener("click", () => {
+        this.activeLevelId = lvl.id;
+        for (const el of grid.querySelectorAll(".level-card")) {
+          el.classList.toggle("is-selected", el === card);
+        }
+        this.onSelectLevel(lvl.id);
+        this.hideMainMenu();
+        this.showBriefing();
+      });
+      grid.appendChild(card);
+    }
+  }
+
   #bindControls() {
+    // Main Menu buttons
+    document.getElementById("btn-menu-play")?.addEventListener("click", () => {
+      this.hideMainMenu();
+      this.showBriefing();
+    });
+
+    document.getElementById("btn-menu-levels")?.addEventListener("click", () => {
+      this.#hideAllDialogs();
+      this.levelsScreen?.classList.remove("is-hidden");
+    });
+
+    document.getElementById("btn-menu-howto")?.addEventListener("click", () => {
+      this.#hideAllDialogs();
+      this.howtoScreen?.classList.remove("is-hidden");
+    });
+
+    document.getElementById("btn-menu-settings")?.addEventListener("click", () => {
+      this.#hideAllDialogs();
+      this.settingsScreen?.classList.remove("is-hidden");
+    });
+
+    document.getElementById("btn-menu-credits")?.addEventListener("click", () => {
+      this.#hideAllDialogs();
+      this.creditsScreen?.classList.remove("is-hidden");
+    });
+
+    // Sub-screen back buttons
+    document.getElementById("btn-levels-back")?.addEventListener("click", () => {
+      this.levelsScreen?.classList.add("is-hidden");
+    });
+    document.getElementById("btn-howto-back")?.addEventListener("click", () => {
+      this.howtoScreen?.classList.add("is-hidden");
+    });
+    document.getElementById("btn-settings-back")?.addEventListener("click", () => {
+      this.settingsScreen?.classList.add("is-hidden");
+    });
+    document.getElementById("btn-credits-back")?.addEventListener("click", () => {
+      this.creditsScreen?.classList.add("is-hidden");
+    });
+
+    // Settings controls
+    const gridToggle = document.getElementById("setting-grid");
+    gridToggle?.addEventListener("click", () => {
+      this.state.settings.showGrid = !this.state.settings.showGrid;
+      gridToggle.setAttribute("aria-pressed", String(this.state.settings.showGrid));
+      gridToggle.textContent = this.state.settings.showGrid ? "ON" : "OFF";
+    });
+
+    const visionToggle = document.getElementById("setting-vision");
+    visionToggle?.addEventListener("click", () => {
+      this.state.settings.showVisionCones = !this.state.settings.showVisionCones;
+      visionToggle.setAttribute("aria-pressed", String(this.state.settings.showVisionCones));
+      visionToggle.textContent = this.state.settings.showVisionCones ? "ON" : "OFF";
+    });
+
+    const speedSelect = document.getElementById("setting-speed");
+    speedSelect?.addEventListener("change", (e) => {
+      const val = Number(e.target.value);
+      if (Number.isFinite(val) && val > 0) {
+        this.state.settings.simSpeed = val;
+      }
+    });
+
+    // In-game tool buttons
     for (const btn of this.toolButtons) {
       btn.addEventListener("click", () => {
         const tool = btn.dataset.tool;
@@ -189,6 +334,16 @@ export class HUD {
       this.showBriefing();
     });
 
+    document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
+      this.#resetSector();
+      this.showMainMenu();
+    });
+
+    document.getElementById("btn-briefing-menu")?.addEventListener("click", () => {
+      this.hideBriefing();
+      this.showMainMenu();
+    });
+
     document.getElementById("btn-deploy")?.addEventListener("click", () => {
       this.hideBriefing();
       if (this.state.mode === CONFIG.MODES.PAUSED && !this.state.outcome) {
@@ -208,8 +363,9 @@ export class HUD {
       this.#resetSector();
     });
 
-    document.getElementById("btn-pause-briefing")?.addEventListener("click", () => {
-      this.showBriefing();
+    document.getElementById("btn-pause-menu")?.addEventListener("click", () => {
+      this.#resetSector();
+      this.showMainMenu();
     });
 
     document.getElementById("btn-outcome-retry")?.addEventListener("click", () => {
@@ -217,25 +373,10 @@ export class HUD {
       this.#resetSector();
     });
 
-    document.getElementById("btn-outcome-briefing")?.addEventListener("click", () => {
+    document.getElementById("btn-outcome-menu")?.addEventListener("click", () => {
       this.#resetSector();
-      this.showBriefing();
+      this.showMainMenu();
     });
-  }
-
-  togglePauseMenu() {
-    if (!this.briefingScreen?.classList.contains("is-hidden")) return;
-    if (!this.outcomeScreen?.classList.contains("is-hidden")) return;
-
-    const isPauseOpen = !this.pauseScreen?.classList.contains("is-hidden");
-    if (isPauseOpen) {
-      this.hidePause();
-      this.state.mode = CONFIG.MODES.EXECUTE;
-    } else {
-      this.state.mode = CONFIG.MODES.PAUSED;
-      this.showPause();
-    }
-    this.sync();
   }
 
   #resetSector() {

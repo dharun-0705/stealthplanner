@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
   <link rel="stylesheet" href="./css/hud.css" />
   <link rel="stylesheet" href="./css/screens.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -18,7 +19,7 @@
         <span class="brand-badge">SP</span>
         <div class="brand-text">
           <h1 class="tactical-title">STEALTH PLANNER</h1>
-          <span class="subtitle">Sector 01 // Tactical Infiltration</span>
+          <span id="hud-sector" class="subtitle">Sector 01 // Courtyard</span>
         </div>
       </div>
 
@@ -42,6 +43,9 @@
         </div>
         <button id="btn-briefing" class="sp-btn sp-btn--ghost" type="button">
           Briefing
+        </button>
+        <button id="btn-hud-menu" class="sp-btn sp-btn--ghost" type="button">
+          Main Menu
         </button>
       </div>
     </header>
@@ -101,19 +105,226 @@
     </main>
   </div>
 
-  <!-- Screen 1: Mission Briefing -->
-  <div id="screen-briefing" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+  <!-- Cinematic Main Menu -->
+  <section id="screen-main-menu" class="menu-screen" aria-label="Main Menu">
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+    <div class="menu-vignette" aria-hidden="true"></div>
+    <div class="menu-scanline" aria-hidden="true"></div>
+
+    <div class="menu-layout">
+      <div class="menu-command-col">
+        <div class="menu-hero tactical-panel">
+          <div class="menu-kicker">
+            <span class="indicator-dot indicator-dot--green indicator-dot--pulse"></span>
+            LIVE FEED // FACILITY 04
+          </div>
+          <h1 class="menu-logo">STEALTH PLANNER</h1>
+          <p class="menu-tagline">
+            Plan silent infiltration routes, outmaneuver automated patrols, and extract without leaving a trace.
+          </p>
+        </div>
+
+        <nav class="menu-nav tactical-panel" aria-label="Primary Navigation">
+          <button id="btn-menu-play" class="sp-btn sp-btn--primary menu-nav-btn" type="button">
+            <span>Play</span>
+            <span class="btn-meta">DEPLOY</span>
+          </button>
+          <button id="btn-menu-levels" class="sp-btn menu-nav-btn" type="button">
+            <span>Level Select</span>
+            <span class="btn-meta">03 SECTORS</span>
+          </button>
+          <button id="btn-menu-howto" class="sp-btn menu-nav-btn" type="button">
+            <span>How to Play</span>
+            <span class="btn-meta">MANUAL</span>
+          </button>
+          <button id="btn-menu-settings" class="sp-btn menu-nav-btn" type="button">
+            <span>Settings</span>
+            <span class="btn-meta">SYSTEM</span>
+          </button>
+          <button id="btn-menu-credits" class="sp-btn sp-btn--ghost menu-nav-btn" type="button">
+            <span>Credits</span>
+            <span class="btn-meta">INTEL</span>
+          </button>
+        </nav>
+      </div>
+
+      <aside class="menu-security-col" aria-label="Facility Security Interface">
+        <div class="security-widget tactical-panel">
+          <div class="security-widget-head">
+            <span class="tactical-label">SECURITY INTERFACE // NET-04</span>
+            <span class="indicator-dot indicator-dot--red indicator-dot--pulse"></span>
+          </div>
+          <div class="security-feed-list">
+            <div class="security-feed-row">
+              <span class="feed-name">
+                <span class="indicator-dot indicator-dot--red"></span>
+                CAM-01 CORRIDOR
+              </span>
+              <span class="feed-state feed-state--alert">SWEEPING</span>
+            </div>
+            <div class="security-feed-row">
+              <span class="feed-name">
+                <span class="indicator-dot indicator-dot--red"></span>
+                CAM-02 SERVER HALL
+              </span>
+              <span class="feed-state feed-state--alert">ACTIVE</span>
+            </div>
+            <div class="security-feed-row">
+              <span class="feed-name">
+                <span class="indicator-dot indicator-dot--green"></span>
+                OPERATIVE LINK
+              </span>
+              <span class="feed-state feed-state--clear">ENCRYPTED</span>
+            </div>
+          </div>
+          <div class="security-bar-wrap">
+            <div style="display:flex; justify-content:space-between;">
+              <span class="tactical-label">RADAR SWEEP INTEGRITY</span>
+              <span class="tactical-mono" style="font-size:0.72rem; color:var(--sp-green-400);">NOMINAL</span>
+            </div>
+            <div class="security-bar-track">
+              <div class="security-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Sub-Screen: Level Select -->
+  <div id="screen-levels" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="screen-card screen-card--wide tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge">
+          <span class="indicator-dot indicator-dot--blue indicator-dot--pulse"></span>
+          SECTOR DIRECTORY
+        </span>
+        <span class="tactical-label">SELECT TARGET</span>
+      </div>
+      <h2 id="levels-title" class="screen-title tactical-title">Level Select</h2>
+      <p class="screen-desc">Choose an infiltration sector to load into the tactical planner.</p>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="screen-actions">
+        <button id="btn-levels-back" class="sp-btn sp-btn--ghost" type="button">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Screen: How to Play -->
+  <div id="screen-howto" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="screen-card screen-card--wide tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge screen-badge--green">
+          <span class="indicator-dot indicator-dot--green"></span>
+          FIELD MANUAL
+        </span>
+        <span class="tactical-label">OPERATIVE GUIDE</span>
+      </div>
+      <h2 id="howto-title" class="screen-title tactical-title">How to Play</h2>
+      <ul class="howto-list">
+        <li class="howto-item">
+          <span class="howto-key">CLICK GRID</span>
+          <span>In <strong>PLAN</strong> mode, place sequential waypoints to plot your operative's infiltration path or toggle cover blocks.</span>
+        </li>
+        <li class="howto-item">
+          <span class="howto-key">SPACE / EXECUTE</span>
+          <span>Launch the simulation. Your operative follows the planned route while guards patrol and scan with vision cones.</span>
+        </li>
+        <li class="howto-item">
+          <span class="howto-key">EXTRACTION</span>
+          <span>Reach the muted-green extraction zone without entering any red guard vision cone to complete the sector.</span>
+        </li>
+        <li class="howto-item">
+          <span class="howto-key">ESC / R</span>
+          <span>Press <strong>Esc</strong> to open the Tactical Hold pause menu, or <strong>R</strong> to reset the sector and replan.</span>
+        </li>
+      </ul>
+      <div class="screen-actions">
+        <button id="btn-howto-back" class="sp-btn sp-btn--primary" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Screen: Settings -->
+  <div id="screen-settings" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="screen-card tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge">
+          <span class="indicator-dot indicator-dot--blue"></span>
+          SYSTEM CONFIG
+        </span>
+        <span class="tactical-label">PREFERENCES</span>
+      </div>
+      <h2 id="settings-title" class="screen-title tactical-title">Settings</h2>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Tactical Grid Lines</strong>
+            <span>Display coordinate grid overlay on the facility floor</span>
+          </div>
+          <button id="setting-grid" class="sp-toggle" type="button" aria-pressed="true">ON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Guard Vision Cones</strong>
+            <span>Render hostile patrol sightlines</span>
+          </div>
+          <button id="setting-vision" class="sp-toggle" type="button" aria-pressed="true">ON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Simulation Speed</strong>
+            <span>Adjust operative &amp; patrol execution speed</span>
+          </div>
+          <select id="setting-speed" class="sp-select" aria-label="Simulation Speed">
+            <option value="1">1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </div>
+      </div>
+      <div class="screen-actions">
+        <button id="btn-settings-back" class="sp-btn sp-btn--primary" type="button">Save &amp; Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Screen: Credits -->
+  <div id="screen-credits" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <div class="screen-card tactical-panel">
+      <div class="screen-header">
+        <span class="screen-badge">
+          <span class="indicator-dot indicator-dot--blue"></span>
+          DOSSIER // CREDITS
+        </span>
+        <span class="tactical-label">BUILD v1.0</span>
+      </div>
+      <h2 id="credits-title" class="screen-title tactical-title">Credits</h2>
+      <div class="credits-box">
+        <strong>STEALTH PLANNER</strong><br />
+        Modular HTML5 2D Canvas, CSS3 Tactical Design System &amp; ES6+ Engine.<br /><br />
+        <span class="tactical-label">ARCHITECTURE</span><br />
+        Core Loop, HiDPI Renderer, Tile GridMap, Patrol AI &amp; Tactical HUD.
+      </div>
+      <div class="screen-actions">
+        <button id="btn-credits-back" class="sp-btn sp-btn--primary" type="button">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Mission Briefing -->
+  <div id="screen-briefing" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
     <div class="screen-card tactical-panel">
       <div class="screen-header">
         <span class="screen-badge">
           <span class="indicator-dot indicator-dot--blue indicator-dot--pulse"></span>
-          OP-BRIEFING // 01
+          OP-BRIEFING
         </span>
         <span class="tactical-label">CLEARANCE: SHADOW</span>
       </div>
       <h2 id="briefing-title" class="screen-title tactical-title">Sector 01 — Courtyard</h2>
       <p class="screen-desc">
-        Plot an infiltration route across the courtyard grid, utilize cover blocks, and reach the extraction zone without entering hostile guard vision cones.
+        Plot an infiltration route across the grid, utilize cover blocks, and reach the extraction zone without entering hostile guard vision cones.
       </p>
       <div class="intel-grid">
         <div class="intel-cell">
@@ -130,14 +341,13 @@
         </div>
       </div>
       <div class="screen-actions">
-        <button id="btn-deploy" class="sp-btn sp-btn--primary" type="button">
-          Deploy Operative
-        </button>
+        <button id="btn-briefing-menu" class="sp-btn sp-btn--ghost" type="button">Main Menu</button>
+        <button id="btn-deploy" class="sp-btn sp-btn--primary" type="button">Deploy Operative</button>
       </div>
     </div>
   </div>
 
-  <!-- Screen 2: Pause / Tactical Menu -->
+  <!-- Screen: Pause / Tactical Menu -->
   <div id="screen-pause" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
     <div class="screen-card tactical-panel">
       <div class="screen-header">
@@ -149,17 +359,17 @@
       </div>
       <h2 id="pause-title" class="screen-title tactical-title">Tactical Hold</h2>
       <p class="screen-desc">
-        Execution is suspended. Resume infiltration, reset the sector to replan your route, or return to mission briefing.
+        Execution is suspended. Resume infiltration, reset the sector to replan your route, or return to the main menu.
       </p>
       <div class="screen-actions">
-        <button id="btn-pause-briefing" class="sp-btn sp-btn--ghost" type="button">Briefing</button>
+        <button id="btn-pause-menu" class="sp-btn sp-btn--ghost" type="button">Main Menu</button>
         <button id="btn-pause-reset" class="sp-btn sp-btn--danger" type="button">Reset Sector</button>
         <button id="btn-pause-resume" class="sp-btn sp-btn--primary" type="button">Resume</button>
       </div>
     </div>
   </div>
 
-  <!-- Screen 3: Mission Outcome (Extraction Complete / Compromised) -->
+  <!-- Screen: Mission Outcome -->
   <div id="screen-outcome" class="screen-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="outcome-title">
     <div class="screen-card tactical-panel">
       <div class="screen-header">
@@ -188,7 +398,7 @@
         </div>
       </div>
       <div class="screen-actions">
-        <button id="btn-outcome-briefing" class="sp-btn sp-btn--ghost" type="button">Briefing</button>
+        <button id="btn-outcome-menu" class="sp-btn sp-btn--ghost" type="button">Main Menu</button>
         <button id="btn-outcome-retry" class="sp-btn sp-btn--primary" type="button">Replan Sector</button>
       </div>
     </div>

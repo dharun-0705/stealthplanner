@@ -38,12 +38,12 @@ export class Renderer {
     ctx.fillStyle = CONFIG.COLORS.BACKGROUND;
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-    state.gridMap.render(ctx);
+    state.gridMap.render(ctx, state.settings.showGrid);
     this.#renderHoverHighlight(ctx, hoverTile);
     this.#renderWaypoints(ctx, state.player, state.waypoints);
 
     for (const guard of state.guards) {
-      guard.render(ctx);
+      guard.render(ctx, state.settings.showVisionCones);
     }
 
     if (state.player) {

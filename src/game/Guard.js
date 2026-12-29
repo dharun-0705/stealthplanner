@@ -58,21 +58,24 @@ export class Guard extends Entity {
 
   /**
    * @param {CanvasRenderingContext2D} ctx
+   * @param {boolean} [showVision=true]
    */
-  render(ctx) {
+  render(ctx, showVision = true) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
 
-    // Vision cone
-    ctx.fillStyle = this.alerted
-      ? CONFIG.COLORS.GUARD_VISION_ALERT
-      : CONFIG.COLORS.GUARD_VISION;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, this.visionRange, -this.visionFov / 2, this.visionFov / 2);
-    ctx.closePath();
-    ctx.fill();
+    if (showVision) {
+      // Vision cone
+      ctx.fillStyle = this.alerted
+        ? CONFIG.COLORS.GUARD_VISION_ALERT
+        : CONFIG.COLORS.GUARD_VISION;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, this.visionRange, -this.visionFov / 2, this.visionFov / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // Guard body
     ctx.fillStyle = this.alerted ? CONFIG.COLORS.EXIT_STROKE : CONFIG.COLORS.GUARD;

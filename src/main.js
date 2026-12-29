@@ -4,22 +4,22 @@ import { GameLoop } from "./core/GameLoop.js";
 import { InputManager } from "./core/InputManager.js";
 import { Renderer } from "./core/Renderer.js";
 import { GameState } from "./game/GameState.js";
+import { LEVELS } from "./game/LevelRegistry.js";
 import { HUD } from "./ui/HUD.js";
+import { MenuBackdrop } from "./ui/MenuBackdrop.js";
 
-const DEFAULT_LEVEL = {
-  name: "Sector 01 - Courtyard",
-  playerSpawn: { col: 1, row: 10 },
-  exit: { col: 18, row: 1 },
-  walls: [
-    [4, 8], [4, 9], [4, 10],
-    [8, 3], [8, 4], [8, 5], [9, 5],
-    [13, 6], [13, 7], [13, 8], [14, 6],
-  ],
-  guards: [
-    { patrol: [[6, 2], [11, 2], [11, 7], [6, 7]], visionRange: 150 },
-    { patrol: [[15, 9], [15, 3], [17, 3], [17, 9]], visionRange: 140 },
-  ],
-};
+async function loadAllLevels(assets) {
+  const loaded = new Map();
+  for (const lvl of LEVELS) {
+    try {
+      const data = await assets.loadJSON(lvl.id, lvl.url);
+      loaded.set(lvl.id, data);
+    } catch {
+      loaded.set(lvl.id, lvl.fallback);
+    }
+  }
+  return loaded;
+}
 
 async function bootstrap() {
   const canvas = document.getElementById("game-canvas");
@@ -27,28 +27,32 @@ async function bootstrap() {
     throw new Error("Missing #game-canvas element.");
   }
 
+  const menuCanvas = document.getElementById("menu-bg-canvas");
+  const menuBackdrop =
+    menuCanvas instanceof HTMLCanvasElement ? new MenuBackdrop(menuCanvas) : null;
+
   const assets = new AssetLoader();
+  const levelMap = await loadAllLevels(assets);
   let hud = null;
 
   const state = new GameState((outcome) => {
     hud?.showOutcome(outcome);
   });
 
+  const selectLevel = (levelId) => {
+    const data = levelMap.get(levelId) || LEVELS[0].fallback;
+    state.loadLevel(data);
+    hud?.setSectorTitle(data.name);
+    hud?.sync();
+  };
+
   const renderer = new Renderer(canvas);
   const input = new InputManager(canvas);
-  hud = new HUD(state, () => hud.sync());
+  hud = new HUD(state, menuBackdrop, selectLevel, () => hud.sync());
 
-  let levelData = DEFAULT_LEVEL;
-  try {
-    levelData = await assets.loadJSON("level1", "./assets/data/level1.json");
-  } catch (err) {
-    console.warn("Using fallback level data:", err.message);
-  }
-
-  state.loadLevel(levelData);
-  hud.sync();
+  selectLevel(LEVELS[0].id);
   hud.hideLoading();
-  hud.showBriefing();
+  hud.showMainMenu();
 
   input.on("tileHover", (tile) => {
     hud.setHoverCoords(tile);

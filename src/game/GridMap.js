@@ -69,25 +69,28 @@ export class GridMap {
 
   /**
    * @param {CanvasRenderingContext2D} ctx
+   * @param {boolean} [showGrid=true]
    */
-  render(ctx) {
+  render(ctx, showGrid = true) {
     const size = CONFIG.TILE_SIZE;
 
-    // Grid lines
-    ctx.strokeStyle = CONFIG.COLORS.GRID_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let c = 0; c <= this.cols; c += 1) {
-      const x = c * size;
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.rows * size);
+    if (showGrid) {
+      // Grid lines
+      ctx.strokeStyle = CONFIG.COLORS.GRID_LINE;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 0; c <= this.cols; c += 1) {
+        const x = c * size;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, this.rows * size);
+      }
+      for (let r = 0; r <= this.rows; r += 1) {
+        const y = r * size;
+        ctx.moveTo(0, y);
+        ctx.lineTo(this.cols * size, y);
+      }
+      ctx.stroke();
     }
-    for (let r = 0; r <= this.rows; r += 1) {
-      const y = r * size;
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.cols * size, y);
-    }
-    ctx.stroke();
 
     // Extraction zone
     const ex = this.exitTile.col * size;
