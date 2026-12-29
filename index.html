@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEALTH PLANNER</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/hud.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">SP</span>
+        <div class="brand-text">
+          <h1>STEALTH PLANNER</h1>
+          <span class="subtitle">Tactical Infiltration Sandbox</span>
+        </div>
+      </div>
+
+      <div class="status-group" aria-live="polite">
+        <div class="status-pill">
+          <span class="label">MODE</span>
+          <span id="hud-mode" class="value mode-plan">PLAN</span>
+        </div>
+        <div class="status-pill">
+          <span class="label">TILE</span>
+          <span id="hud-coords" class="value">0, 0</span>
+        </div>
+        <div class="status-pill">
+          <span class="label">WAYPOINTS</span>
+          <span id="hud-waypoints" class="value">0</span>
+        </div>
+        <div class="status-pill">
+          <span class="label">FPS</span>
+          <span id="hud-fps" class="value">60</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="toolbar" aria-label="Planner Tools">
+        <section class="tool-section">
+          <h2>Tools</h2>
+          <button class="tool-btn active" data-tool="waypoint" type="button">
+            <span class="dot dot-cyan"></span>
+            Add Waypoint
+          </button>
+          <button class="tool-btn" data-tool="wall" type="button">
+            <span class="dot dot-slate"></span>
+            Toggle Cover
+          </button>
+          <button class="tool-btn" data-tool="erase" type="button">
+            <span class="dot dot-red"></span>
+            Clear Waypoints
+          </button>
+        </section>
+
+        <section class="tool-section">
+          <h2>Simulation</h2>
+          <button id="btn-execute" class="action-btn primary" type="button">
+            Execute Plan
+          </button>
+          <button id="btn-pause" class="action-btn" type="button">
+            Pause
+          </button>
+          <button id="btn-reset" class="action-btn danger" type="button">
+            Reset Level
+          </button>
+        </section>
+
+        <section class="tool-section legend">
+          <h2>Legend</h2>
+          <ul>
+            <li><span class="swatch swatch-player"></span> Operative</li>
+            <li><span class="swatch swatch-guard"></span> Guard &amp; Vision</li>
+            <li><span class="swatch swatch-waypoint"></span> Planned Path</li>
+            <li><span class="swatch swatch-exit"></span> Extraction Zone</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="canvas-stage">
+        <canvas id="game-canvas" aria-label="Stealth Planner Tactical Grid"></canvas>
+        <div id="loading-overlay" class="overlay">
+          <div class="overlay-card">
+            <p id="loading-text">Initializing Stealth Planner...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
