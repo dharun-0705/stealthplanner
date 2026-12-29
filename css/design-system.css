@@ -270,3 +270,12 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* Reduced Motion / Animation Preference Override */
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

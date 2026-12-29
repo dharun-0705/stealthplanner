@@ -1,8 +1,10 @@
 import { AssetLoader } from "./core/AssetLoader.js";
+import { AudioManager } from "./core/AudioManager.js";
 import { CONFIG } from "./core/Config.js";
 import { GameLoop } from "./core/GameLoop.js";
 import { InputManager } from "./core/InputManager.js";
 import { Renderer } from "./core/Renderer.js";
+import { StorageManager } from "./core/StorageManager.js";
 import { GameState } from "./game/GameState.js";
 import { LEVELS } from "./game/LevelRegistry.js";
 import { HUD } from "./ui/HUD.js";
@@ -31,6 +33,8 @@ async function bootstrap() {
   const menuBackdrop =
     menuCanvas instanceof HTMLCanvasElement ? new MenuBackdrop(menuCanvas) : null;
 
+  const savedSettings = StorageManager.loadSettings();
+  const audio = new AudioManager(savedSettings.volume);
   const assets = new AssetLoader();
   const levelMap = await loadAllLevels(assets);
   let hud = null;
@@ -38,6 +42,7 @@ async function bootstrap() {
   const state = new GameState((outcome) => {
     hud?.showOutcome(outcome);
   });
+  state.settings = savedSettings;
 
   const selectLevel = (levelId) => {
     const data = levelMap.get(levelId) || LEVELS[0].fallback;
@@ -48,7 +53,7 @@ async function bootstrap() {
 
   const renderer = new Renderer(canvas);
   const input = new InputManager(canvas);
-  hud = new HUD(state, menuBackdrop, selectLevel, () => hud.sync());
+  hud = new HUD(state, menuBackdrop, audio, selectLevel, () => hud.sync());
 
   selectLevel(LEVELS[0].id);
   hud.hideLoading();
@@ -59,6 +64,9 @@ async function bootstrap() {
   });
 
   input.on("tileClick", (tile) => {
+    if (state.mode === CONFIG.MODES.PLAN) {
+      audio.playWaypoint();
+    }
     state.handleTileClick(tile.col, tile.row);
     hud.sync();
   });
@@ -67,9 +75,12 @@ async function bootstrap() {
     if (code === "Space" && !state.outcome) {
       state.mode =
         state.mode === CONFIG.MODES.EXECUTE ? CONFIG.MODES.PAUSED : CONFIG.MODES.EXECUTE;
+      if (state.mode === CONFIG.MODES.EXECUTE) {
+        audio.playExecute();
+      }
       hud.sync();
     } else if (code === "Escape") {
-      hud.togglePauseMenu();
+      hud.handleEscape();
     } else if (code === "KeyR") {
       state.reset();
       hud.hidePause();

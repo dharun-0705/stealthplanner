@@ -282,6 +282,30 @@
             <option value="2">2.0x</option>
           </select>
         </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Master Volume</strong>
+            <span>Tactical UI &amp; alert audio level</span>
+          </div>
+          <div class="sp-range-wrap">
+            <input id="setting-volume" class="sp-range" type="range" min="0" max="100" value="60" aria-label="Master Volume" />
+            <span id="setting-volume-val" class="sp-range-value">60%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Animations</strong>
+            <span>Enable UI transitions and radar motion</span>
+          </div>
+          <button id="setting-animations" class="sp-toggle" type="button" aria-pressed="true">ON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Fullscreen Mode</strong>
+            <span>Expand tactical interface to full display</span>
+          </div>
+          <button id="setting-fullscreen" class="sp-toggle" type="button" aria-pressed="false">OFF</button>
+        </div>
       </div>
       <div class="screen-actions">
         <button id="btn-settings-back" class="sp-btn sp-btn--primary" type="button">Save &amp; Back</button>
@@ -399,7 +423,8 @@
       </div>
       <div class="screen-actions">
         <button id="btn-outcome-menu" class="sp-btn sp-btn--ghost" type="button">Main Menu</button>
-        <button id="btn-outcome-retry" class="sp-btn sp-btn--primary" type="button">Replan Sector</button>
+        <button id="btn-outcome-retry" class="sp-btn" type="button">Replan Sector</button>
+        <button id="btn-outcome-next" class="sp-btn sp-btn--primary" type="button" hidden>Next Sector</button>
       </div>
     </div>
   </div>

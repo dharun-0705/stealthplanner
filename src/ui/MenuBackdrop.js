@@ -11,11 +11,26 @@ export class MenuBackdrop {
     this.ctx = canvas.getContext("2d");
     this.rafId = null;
     this.running = false;
+    this.animated = true;
     this.time = 0;
     this.lastTs = 0;
 
     this.resize();
     window.addEventListener("resize", () => this.resize());
+  }
+
+  /**
+   * Enable or disable continuous backdrop animation.
+   * @param {boolean} enabled
+   */
+  setAnimated(enabled) {
+    this.animated = Boolean(enabled);
+    if (!this.animated) {
+      this.stop();
+      this.#render();
+    } else if (!this.running) {
+      this.start();
+    }
   }
 
   resize() {
@@ -30,6 +45,10 @@ export class MenuBackdrop {
   }
 
   start() {
+    if (!this.animated) {
+      this.#render();
+      return;
+    }
     if (this.running) return;
     this.running = true;
     this.lastTs = performance.now();
