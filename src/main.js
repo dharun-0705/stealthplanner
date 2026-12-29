@@ -90,7 +90,7 @@ async function bootstrap() {
   });
 
   const loop = new GameLoop(
-    (dt) => state.update(dt),
+    (dt) => state.update(dt, input.getMovementVector()),
     () => renderer.render(state, input.hoverTile),
     (fps) => hud.setFps(fps)
   );

@@ -31,6 +31,19 @@ export class Player extends Entity {
   }
 
   /**
+   * Direct directional movement (WASD / Arrow keys).
+   * @param {number} dx Normalized X
+   * @param {number} dy Normalized Y
+   * @param {number} dt
+   */
+  moveByVector(dx, dy, dt) {
+    if (dx === 0 && dy === 0) return;
+    this.angle = Math.atan2(dy, dx);
+    this.x += dx * this.speed * dt;
+    this.y += dy * this.speed * dt;
+  }
+
+  /**
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {

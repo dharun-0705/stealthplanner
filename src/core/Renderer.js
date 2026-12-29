@@ -10,20 +10,40 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
-    this.dpr = window.devicePixelRatio || 1;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.resize();
     window.addEventListener("resize", () => this.resize());
+
+    if (typeof ResizeObserver !== "undefined" && canvas.parentElement?.parentElement) {
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(canvas.parentElement.parentElement);
+    }
   }
 
   /**
-   * Configure logical canvas dimensions and HiDPI backing store.
+   * Configure logical canvas dimensions, responsive CSS fit, and HiDPI backing store.
    */
   resize() {
-    this.dpr = window.devicePixelRatio || 1;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = CONFIG.CANVAS_WIDTH * this.dpr;
     this.canvas.height = CONFIG.CANVAS_HEIGHT * this.dpr;
-    this.canvas.style.aspectRatio = `${CONFIG.CANVAS_WIDTH} / ${CONFIG.CANVAS_HEIGHT}`;
+
+    const stage = this.canvas.parentElement?.parentElement;
+    if (stage) {
+      const style = getComputedStyle(stage);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 16;
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 16;
+      const availW = Math.max(240, stage.clientWidth - padX);
+      const availH = Math.max(180, stage.clientHeight - padY);
+      const scale = Math.min(availW / CONFIG.CANVAS_WIDTH, availH / CONFIG.CANVAS_HEIGHT, 1.25);
+
+      this.canvas.style.width = `${Math.floor(CONFIG.CANVAS_WIDTH * scale)}px`;
+      this.canvas.style.height = `${Math.floor(CONFIG.CANVAS_HEIGHT * scale)}px`;
+    } else {
+      this.canvas.style.aspectRatio = `${CONFIG.CANVAS_WIDTH} / ${CONFIG.CANVAS_HEIGHT}`;
+    }
+
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 

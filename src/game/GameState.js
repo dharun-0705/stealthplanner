@@ -1,3 +1,4 @@
+import { Collision } from "../core/Collision.js";
 import { CONFIG } from "../core/Config.js";
 import { GridMap } from "./GridMap.js";
 import { Player } from "./Player.js";
@@ -77,20 +78,26 @@ export class GameState {
   /**
    * Update simulation entities when in EXECUTE mode.
    * @param {number} dt
+   * @param {{ x: number, y: number }} [moveVector]
    */
-  update(dt) {
+  update(dt, moveVector = { x: 0, y: 0 }) {
     if (this.mode !== CONFIG.MODES.EXECUTE || this.outcome) return;
 
     const scaledDt = dt * (this.settings.simSpeed || 1);
     this.elapsedTime += scaledDt;
 
     if (this.player) {
-      this.player.followWaypoints(scaledDt, this.waypoints);
+      if (moveVector.x !== 0 || moveVector.y !== 0) {
+        this.player.moveByVector(moveVector.x, moveVector.y, scaledDt);
+      } else {
+        this.player.followWaypoints(scaledDt, this.waypoints);
+      }
+      Collision.resolveEntityBoundsAndWalls(this.player, this.gridMap);
     }
 
     let spotted = false;
     for (const guard of this.guards) {
-      guard.update(scaledDt, this.player);
+      guard.update(scaledDt, this.player, this.gridMap);
       if (guard.alerted) {
         spotted = true;
       }

@@ -1,3 +1,4 @@
+import { Collision } from "../core/Collision.js";
 import { CONFIG } from "../core/Config.js";
 import { Entity } from "./Entity.js";
 
@@ -24,8 +25,9 @@ export class Guard extends Entity {
   /**
    * @param {number} dt
    * @param {import("./Player.js").Player | null} player
+   * @param {import("./GridMap.js").GridMap | null} [gridMap]
    */
-  update(dt, player = null) {
+  update(dt, player = null, gridMap = null) {
     if (this.patrolPoints.length > 1) {
       const target = this.patrolPoints[this.patrolIndex];
       const reached = this.moveTowards(target.x, target.y, this.speed, dt);
@@ -34,15 +36,22 @@ export class Guard extends Entity {
       }
     }
 
-    this.alerted = player ? this.canSee(player) : false;
+    if (!player) {
+      this.alerted = false;
+      return;
+    }
+
+    const bodyContact = Collision.circleVsCircle(this, player);
+    this.alerted = bodyContact || this.canSee(player, gridMap);
   }
 
   /**
-   * Basic distance + field-of-view check against the player.
+   * Distance + field-of-view + wall line-of-sight check against the player.
    * @param {import("./Player.js").Player} player
+   * @param {import("./GridMap.js").GridMap | null} [gridMap]
    * @returns {boolean}
    */
-  canSee(player) {
+  canSee(player, gridMap = null) {
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy);
@@ -53,7 +62,12 @@ export class Guard extends Entity {
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
 
-    return Math.abs(diff) <= this.visionFov / 2;
+    if (Math.abs(diff) > this.visionFov / 2) return false;
+
+    if (gridMap && !Collision.hasLineOfSight(this.x, this.y, player.x, player.y, gridMap)) {
+      return false;
+    }
+    return true;
   }
 
   /**
